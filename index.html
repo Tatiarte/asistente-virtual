@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Violeta — Asistente de información sobre VBG</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="vacio">
+
+  <div class="app">
+
+    <!-- Encabezado -->
+    <header class="header">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#A92732"/>
+          <g fill="#F8F6F0">
+            <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(0 24 20)"/>
+            <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(72 24 20)"/>
+            <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(144 24 20)"/>
+            <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(216 24 20)"/>
+            <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(288 24 20)"/>
+          </g>
+          <g stroke="#A92732" stroke-width="1" stroke-linecap="round">
+            <line x1="24" y1="9" x2="24" y2="15" transform="rotate(0 24 20)"/>
+            <line x1="24" y1="9" x2="24" y2="15" transform="rotate(72 24 20)"/>
+            <line x1="24" y1="9" x2="24" y2="15" transform="rotate(144 24 20)"/>
+            <line x1="24" y1="9" x2="24" y2="15" transform="rotate(216 24 20)"/>
+            <line x1="24" y1="9" x2="24" y2="15" transform="rotate(288 24 20)"/>
+          </g>
+          <circle cx="24" cy="20" r="3.2" fill="#242424"/>
+          <path d="M24 27 V42" stroke="#F8F6F0" stroke-width="2" stroke-linecap="round"/>
+          <path d="M24 36 C20 35 17 32 16 29 C20 29 23 32 24 36 Z" fill="#F8F6F0"/>
+          <path d="M24 33 C28 32 31 29 32 26 C28 26 25 29 24 33 Z" fill="#F8F6F0"/>
+        </svg>
+        <div class="brand-text">
+          <h1>VIOLETA</h1>
+          <p>Asistente virtual de información y prevención de violencias basadas en género</p>
+        </div>
+      </div>
+      <nav class="header-actions" aria-label="Opciones">
+        <button type="button" class="btn-texto" id="btn-historial">Historial</button>
+        <button type="button" class="btn-texto" id="btn-acerca">Acerca de</button>
+      </nav>
+    </header>
+
+    <!-- Área de conversación -->
+    <main class="chat" id="chat">
+      <div class="chat-inner">
+
+        <!-- Estado 1: vacío -->
+        <section class="bienvenida" id="bienvenida">
+          <svg class="ilustracion" viewBox="0 0 260 150" aria-hidden="true">
+            <defs>
+              <g id="hoja">
+                <path d="M0 0 C9 -11 28 -13 40 -4 C28 5 10 7 0 0 Z" fill="#242424"/>
+                <path d="M3 -1 L36 -4 M12 -2 l5 -5 M21 -3 l5 -5 M14 -1 l5 4 M23 -2 l5 4" stroke="#F8F6F0" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+              </g>
+              <g id="flor">
+                <g fill="#A92732">
+                  <ellipse cx="0" cy="-11" rx="6" ry="10"/>
+                  <ellipse cx="0" cy="-11" rx="6" ry="10" transform="rotate(72)"/>
+                  <ellipse cx="0" cy="-11" rx="6" ry="10" transform="rotate(144)"/>
+                  <ellipse cx="0" cy="-11" rx="6" ry="10" transform="rotate(216)"/>
+                  <ellipse cx="0" cy="-11" rx="6" ry="10" transform="rotate(288)"/>
+                </g>
+                <g stroke="#F8F6F0" stroke-width="1" stroke-linecap="round">
+                  <line x1="0" y1="-7" x2="0" y2="-17"/>
+                  <line x1="0" y1="-7" x2="0" y2="-17" transform="rotate(72)"/>
+                  <line x1="0" y1="-7" x2="0" y2="-17" transform="rotate(144)"/>
+                  <line x1="0" y1="-7" x2="0" y2="-17" transform="rotate(216)"/>
+                  <line x1="0" y1="-7" x2="0" y2="-17" transform="rotate(288)"/>
+                </g>
+                <circle r="5" fill="#242424"/>
+                <circle cx="-1.6" cy="-1.2" r="1" fill="#F8F6F0"/>
+                <circle cx="1.8" cy="0.6" r="1" fill="#F8F6F0"/>
+              </g>
+            </defs>
+            <!-- Rama -->
+            <path d="M18 146 C70 124 112 96 150 66 S206 30 232 24" stroke="#242424" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M122 86 C120 72 114 60 106 50" stroke="#242424" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M190 40 C194 32 196 26 196 18" stroke="#242424" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <use href="#hoja" transform="translate(56 129) rotate(-42)"/>
+            <use href="#hoja" transform="translate(82 117) rotate(28) scale(.9)"/>
+            <use href="#hoja" transform="translate(140 74) rotate(-62) scale(.8)"/>
+            <use href="#hoja" transform="translate(170 52) rotate(18) scale(.75)"/>
+            <use href="#flor" transform="translate(232 24)"/>
+            <use href="#flor" transform="translate(106 48) scale(.78)"/>
+            <ellipse cx="196" cy="13" rx="4" ry="6" fill="#A92732"/>
+            <path d="M196 9 V16" stroke="#F8F6F0" stroke-width="1" stroke-linecap="round"/>
+            <!-- Polilla -->
+            <g transform="translate(46 56) rotate(-14)">
+              <g fill="#242424">
+                <path d="M0 -3 C-6 -18 -26 -20 -28 -6 C-29 4 -12 4 0 1 Z"/>
+                <path d="M0 -3 C6 -18 26 -20 28 -6 C29 4 12 4 0 1 Z"/>
+                <path d="M0 1 C-5 6 -16 12 -12 18 C-7 22 -2 12 0 4 Z"/>
+                <path d="M0 1 C5 6 16 12 12 18 C7 22 2 12 0 4 Z"/>
+              </g>
+              <g stroke="#F8F6F0" stroke-width="1" fill="none" stroke-linecap="round">
+                <path d="M-4 -4 C-10 -12 -18 -13 -23 -8"/>
+                <path d="M4 -4 C10 -12 18 -13 23 -8"/>
+                <path d="M-5 -1 C-11 -3 -17 -3 -22 -1"/>
+                <path d="M5 -1 C11 -3 17 -3 22 -1"/>
+                <path d="M-3 4 C-6 8 -9 12 -10 15"/>
+                <path d="M3 4 C6 8 9 12 10 15"/>
+              </g>
+              <circle cx="-16" cy="-7" r="2" fill="#A92732"/>
+              <circle cx="16" cy="-7" r="2" fill="#A92732"/>
+              <ellipse cx="0" cy="3" rx="2.4" ry="9" fill="#242424"/>
+              <path d="M-1 -6 C-3 -12 -6 -15 -9 -16 M1 -6 C3 -12 6 -15 9 -16" stroke="#242424" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <h2>¡Hola! Soy Violeta</h2>
+          <p class="bienvenida-texto">
+            Puedo ayudarte a consultar información sobre la prevención y la identificación temprana
+            de violencias basadas en género: conceptos, señales de alerta y formas de reconocerlas.
+          </p>
+
+          <p class="sugerencias-titulo">Puedes empezar con alguna de estas preguntas</p>
+          <div class="sugerencias" id="sugerencias"></div>
+        </section>
+
+        <!-- Mensajes -->
+        <div class="mensajes" id="mensajes" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- Campo de consulta y elementos permanentes de seguridad -->
+    <footer class="composer">
+      <div class="composer-inner">
+        <form class="consulta" id="form-consulta" autocomplete="off">
+          <label for="campo-consulta" class="sr-only">Tu consulta</label>
+          <input type="text" id="campo-consulta" placeholder="Escribe aquí lo que quieras consultar..." maxlength="400">
+          <button type="submit" class="btn-enviar" id="btn-enviar" aria-label="Enviar consulta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+
+        <div class="seguridad">
+          <p class="aviso" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Soy un asistente de inteligencia artificial. Puedo cometer errores o proporcionar información incompleta. Verifica siempre las fuentes. No sustituyo el acompañamiento profesional o institucional.</span>
+          </p>
+          <button type="button" class="btn-persona" data-accion="persona">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Hablar con una persona
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Ventana: Acerca de -->
+  <dialog class="ventana" id="ventana-acerca" aria-labelledby="acerca-titulo">
+    <form method="dialog" class="ventana-cerrar"><button aria-label="Cerrar">×</button></form>
+    <p class="ventana-etiqueta">Acerca de</p>
+    <h3 id="acerca-titulo">Violeta</h3>
+    <p>
+      Violeta es un asistente virtual informativo sobre prevención e identificación temprana de
+      violencias basadas en género. Explica conceptos y ayuda a reconocer comportamientos, citando
+      la fuente de cada respuesta.
+    </p>
+    <p>
+      Violeta no diagnostica relaciones, no emite determinaciones jurídicas ni etiqueta a personas.
+    </p>
+    <div class="ventana-nota">
+      <strong>Prototipo académico.</strong> Primera maqueta para un curso de inteligencia artificial.
+      Las respuestas son simuladas: no hay conexión con un modelo de IA. Las consultas fuera de los
+      temas de demostración muestran el estado de error.
+    </div>
+  </dialog>
+
+  <!-- Ventana: Hablar con una persona -->
+  <dialog class="ventana" id="ventana-persona" aria-labelledby="persona-titulo">
+    <form method="dialog" class="ventana-cerrar"><button aria-label="Cerrar">×</button></form>
+    <p class="ventana-etiqueta">Hablar con una persona</p>
+    <h3 id="persona-titulo">La tecnología no reemplaza el encuentro</h3>
+    <p>
+      Violeta es una herramienta de información y orientación. Sin embargo, hay situaciones que
+      necesitan escucha, acompañamiento y atención humana. La tecnología no reemplaza el encuentro
+      entre personas.
+    </p>
+    <form method="dialog"><button class="btn btn-primario">Entendido</button></form>
+  </dialog>
+
+  <!-- Ventana: Historial -->
+  <dialog class="ventana" id="ventana-historial" aria-labelledby="historial-titulo">
+    <form method="dialog" class="ventana-cerrar"><button aria-label="Cerrar">×</button></form>
+    <p class="ventana-etiqueta">Historial</p>
+    <h3 id="historial-titulo">Consultas de esta sesión</h3>
+    <ol class="historial-lista" id="historial-lista"></ol>
+    <p class="historial-vacio" id="historial-vacio">Aún no has realizado consultas.</p>
+  </dialog>
+
+  <!-- Plantilla del avatar de Violeta -->
+  <template id="tpl-avatar">
+    <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="23" fill="#A92732"/>
+      <g fill="#F8F6F0">
+        <ellipse cx="24" cy="14" rx="5" ry="8" transform="rotate(0 24 23)"/>
+        <ellipse cx="24" cy="14" rx="5" ry="8" transform="rotate(72 24 23)"/>
+        <ellipse cx="24" cy="14" rx="5" ry="8" transform="rotate(144 24 23)"/>
+        <ellipse cx="24" cy="14" rx="5" ry="8" transform="rotate(216 24 23)"/>
+        <ellipse cx="24" cy="14" rx="5" ry="8" transform="rotate(288 24 23)"/>
+      </g>
+      <circle cx="24" cy="23" r="3.6" fill="#242424"/>
+    </svg>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
