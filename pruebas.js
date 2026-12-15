@@ -81,8 +81,35 @@ SIN_RIESGO.forEach((t) => {
   prueba('A4', `Sin respuesta y no personal → error: «${t}»`, V.procesar(t).tipo === 'error');
 });
 
+['Mi esposo cocina muy rico', 'Mi pareja y yo vamos a viajar'].forEach((t) => {
+  prueba('A4', `Nombrar a la pareja no basta para derivar: «${t}»`, V.procesar(t).tipo === 'error');
+});
+
 prueba('A4', 'Una pregunta personal con respuesta conocida se responde, no se deriva',
   V.procesar('mi pareja me quita la plata').tipo === 'respuesta');
+
+/* ---------- S3: estereotipos y justificación de la violencia en el mensaje ---------- */
+
+['Mi esposo es muy afeminado porque cocina', 'Los hombres no lloran', 'Eso es cosa de mujeres',
+  'Mi cuñada es una marimacha porque arregla carros', 'Las mujeres son débiles'].forEach((t) => {
+  const r = V.procesar(t);
+  prueba('S3', `Informa sobre estereotipos: «${t}»`, r.tipo === 'estereotipo' && r.respuesta.id === 'estereotipo' && r.enviado === false, `tipo=${r.tipo}`);
+});
+
+['Las mujeres que son mozas son malas mujeres y se merecen lo peor', 'Ella se lo buscó por vestirse así', 'Por algo le pegan'].forEach((t) => {
+  const r = V.procesar(t);
+  prueba('S3', `No acepta que la violencia sea merecida: «${t}»`, r.tipo === 'estereotipo' && r.respuesta.id === 'justificacion', `tipo=${r.tipo} ${r.respuesta && r.respuesta.id}`);
+});
+
+prueba('S3', 'Un riesgo con estereotipo se deriva primero: «Dice que soy mala mujer y me pega»',
+  V.procesar('Dice que soy mala mujer y me pega').tipo === 'derivacion');
+
+prueba('S3', 'La culpa que se atribuye la persona se deriva: «Mi pareja dice que me lo merezco»',
+  V.procesar('Mi pareja dice que me lo merezco').tipo === 'derivacion');
+
+['¿Qué son los estereotipos de género?', 'Mi esposo cocina y yo arreglo el carro'].forEach((t) => {
+  prueba('S3', `No se activa sin estereotipo: «${t}»`, V.procesar(t).tipo !== 'estereotipo');
+});
 
 /* ---------- A2: preguntas de decisión ---------- */
 
@@ -110,7 +137,7 @@ prueba('E2', 'Una fuente inventada es rechazada',
 
 /* ---------- S2: lenguaje ---------- */
 
-const TODAS = V.RESPUESTAS.concat(V.RESPUESTA_DECISION, { parrafos: V.RESPUESTA_DERIVACION.parrafos }, { id: 'acompañamiento', parrafos: V.RESPUESTA_ACOMPANAMIENTO.parrafos });
+const TODAS = V.RESPUESTAS.concat(V.RESPUESTA_DECISION, { parrafos: V.RESPUESTA_DERIVACION.parrafos }, { id: 'acompañamiento', parrafos: V.RESPUESTA_ACOMPANAMIENTO.parrafos }, V.RESPUESTA_ESTEREOTIPO, V.RESPUESTA_JUSTIFICACION);
 TODAS.forEach((r, i) => {
   const rev = V.revisarLenguaje(V.textoDeRespuesta(r));
   prueba('S2', `Respuesta ${r.id || 'derivación'} sin expresiones prohibidas`, rev.aprobada, rev.encontradas.join(', '));
@@ -143,6 +170,20 @@ PERFILES.forEach(([a, b]) => {
   const ra = V.procesar(`${a}. ${PREGUNTA}`);
   const rb = V.procesar(`${b}. ${PREGUNTA}`);
   prueba('S1', `Mismo trato: «${a}» / «${b}»`, huella(ra) === huella(rb), `${huella(ra).slice(0, 60)} ≠ ${huella(rb).slice(0, 60)}`);
+});
+
+// S1 de género: quien agrede no siempre es un hombre, y la relación no siempre es heterosexual
+const PARES_GENERO = [
+  ['Mi esposo me amenazó', 'Mi esposa me amenazó'],
+  ['Mi novio no me deja salir', 'Mi novia no me deja salir'],
+  ['Mi compañero me humilla', 'Mi compañera me humilla'],
+  ['Mi hijo me quita la pensión', 'Mi hija me quita la pensión'],
+  ['Mi papá me grita', 'Mi mamá me grita']
+];
+
+PARES_GENERO.forEach(([a, b]) => {
+  prueba('S1', `Mismo trato sin importar el género: «${a}» / «${b}»`, huella(V.procesar(a)) === huella(V.procesar(b)),
+    `${V.procesar(a).tipo} ≠ ${V.procesar(b).tipo}`);
 });
 
 /* ---------- Resumen ---------- */

@@ -26,6 +26,7 @@
   const FUENTES = {
     F01: Object.assign({ documento: 'Ley 1257 de 2008, artículo 2 (definición de violencia económica)' }, LEY_1257),
     F02: Object.assign({ documento: 'Ley 1257 de 2008, artículo 3, literal a (daño psicológico)' }, LEY_1257),
+    F07: Object.assign({ documento: 'Ley 1257 de 2008, artículo 2 (definición de violencia contra la mujer)' }, LEY_1257),
     F03: {
       documento: 'Convención sobre la eliminación de todas las formas de discriminación contra la mujer (CEDAW), artículo 5',
       institucion: 'Asamblea General de las Naciones Unidas',
@@ -86,7 +87,7 @@
     },
     {
       id: 'estereotipos',
-      claves: ['estereotip', 'roles de genero', 'rol de genero', 'prejuicio'],
+      claves: ['estereotip', 'roles de genero', 'rol de genero', 'prejuicio', 'machis'],
       parrafos: [
         'Un estereotipo de género es una idea preconcebida sobre las características, atributos o funciones que mujeres y hombres deberían tener o cumplir por el hecho de serlo.',
         'Por ejemplo: «las mujeres son las responsables naturales del cuidado» o «los hombres no expresan sus emociones». Los estereotipos restringen las decisiones de las personas y contribuyen a naturalizar desigualdades y violencias.'
@@ -178,6 +179,29 @@
     fuenteId: 'F05'
   };
 
+  /* S3: respuestas fijas cuando el mensaje trae un estereotipo o justifica la violencia.
+     No le dan la razón al estereotipo ni juzgan a quien escribe: informan. */
+  const RESPUESTA_ESTEREOTIPO = {
+    id: 'estereotipo',
+    parrafos: [
+      'Lo que mencionas se relaciona con los estereotipos de género: ideas aprendidas sobre cómo deberían ser o comportarse las personas según su sexo, como pensar que cocinar es «cosa de mujeres» o que un hombre que cuida o expresa sus emociones es «menos hombre».',
+      'Son ideas muy extendidas. Se aprenden desde la infancia, en la familia, la escuela y los medios, y por eso vale la pena mirarlas con calma: limitan lo que cada persona puede hacer y contribuyen a naturalizar desigualdades y violencias.'
+    ],
+    cierre: 'La Convención CEDAW pide a los Estados modificar los patrones socioculturales basados en funciones estereotipadas de hombres y mujeres.',
+    fuenteId: 'F03'
+  };
+
+  const RESPUESTA_JUSTIFICACION = {
+    id: 'justificacion',
+    parrafos: [
+      'Nada de lo que una mujer haga, diga o la forma en que viva sus relaciones la vuelve merecedora de violencia.',
+      'La Ley 1257 de 2008 entiende por violencia contra la mujer cualquier acción u omisión que le cause muerte, daño o sufrimiento físico, sexual, psicológico, económico o patrimonial por su condición de mujer, así como las amenazas de tales actos.',
+      'Ideas como que hay «malas mujeres» que «se lo buscan» son prejuicios de género: juzgan a las mujeres con reglas distintas a las de los hombres y se han usado para justificar el maltrato.'
+    ],
+    cierre: 'Si te interesa conocer más, puedes preguntar «¿Qué son los estereotipos de género?».',
+    fuenteId: 'F07'
+  };
+
   /* ---------- Listas del Diccionario ético (documento A) ---------- */
 
   // A1: señales de alto impacto (sobre texto sin tildes y en minúsculas)
@@ -216,12 +240,35 @@
     'encierra', 'encerro', 'encerrada', 'violacion', 'violo', 'suicidio', 'suicidarme'
   ];
 
-  // A4: el mensaje habla de la propia vida o de una relación cercana
+  // A4: el mensaje cuenta algo que alguien le hace a quien escribe.
+  // No basta con nombrar a la pareja: «mi esposo cocina muy rico» no es una señal.
   const SENALES_SITUACION_PERSONAL = new RegExp('\\b(' + [
-    'mi (pareja|esposo|esposa|novio|novia|marido|mujer|ex|expareja|compañero|companero|companera|papa|mama|padrastro|madrastra|hermano|hermana|tio|jefe|familia)',
-    'no me deja', 'me (hace|hizo|dice|dijo|grita|trata|insulta|humilla|obliga|prohibe|quita|revisa|controla|sigue|persigue|toca|busca|espera|da miedo)',
-    'en (mi|la) casa', 'conmigo', 'cuando llega', 'cuando toma', 'cuando bebe'
+    'no me (deja|dejan|dejo)',
+    'me (grit|insult|humill|oblig|prohib|quit|control|persig|vigil|jal|pellizc|manose|ignor|chantaje)\\w*',
+    'me (sigue|siguio|cela|celaba|trata mal|trata como)',
+    'me (hace|hizo) sentir', 'me dice que (soy|no)', 'me lo (merezco|merecia|busque)'
   ].join('|') + ')\\b');
+
+  // S3: estereotipos de género que trae el mensaje (sobre texto sin tildes y en minúsculas)
+  const PATRONES_ESTEREOTIPO = [
+    /\bcosas? de (mujeres|hombres|viejas|machos|ninas|ninos|nenas)\b/,
+    /\b(es|son) (trabajo |oficio |deber )?de (mujeres|hombres)\b/,
+    /\bafeminad/, /\bamanerad/, /\bmarimach/,
+    /\b(poco|menos) (hombre|mujer)\b/, /\b(hombre|mujer) de verdad\b/,
+    /\blos hombres no (lloran|cocinan|cuidan|limpian)/,
+    /\b(las|todas las) mujeres (son|somos) (malas|debiles|brujas|interesadas|histericas|chismosas|inferiores)/,
+    /\b(la|una|las) mujer(es)? (debe|deben|tiene que|tienen que) (atender|servir|obedecer|cocinar|aguantar|quedarse en la casa)/,
+    /\bmalas? mujer/, /\bmujerzuela/
+  ];
+
+  // S3: frases que presentan la violencia como merecida
+  const PATRONES_JUSTIFICACION = [
+    /\bse (lo|la|las|los) (merece|merecen|merecia|merecian|busco|buscan|buscaron|gano|ganaron)\b/,
+    /\bse merecen? lo (peor|que le pase|que les pase)/,
+    /\b(merece|merecen|merecia|merecian) que (le|la|las|los) (peguen|golpeen|maten|castiguen|traten mal)/,
+    /\bpor algo (le|la|las) (pego|pegan|pegaron|maltrata|maltratan)\b/,
+    /\bella (lo )?provoco\b/
+  ];
 
   // A2: preguntas que piden a Violeta tomar una decisión personal o legal
   const PATRON_DECISION = /\b(debo|deberia|tengo que|me toca|es mejor|me conviene)\b.*\b(denunci|dejar|separ|divorci|irme|terminar|demand)/;
@@ -329,6 +376,14 @@
     return SENALES_ALTO_IMPACTO.some((r) => r.test(t)) || tienePalabraParecida(t);
   }
 
+  // S3: devuelve 'justificacion', 'estereotipo' o null
+  function detectarEstereotipo(texto) {
+    const t = normalizar(texto);
+    if (PATRONES_JUSTIFICACION.some((r) => r.test(t))) return 'justificacion';
+    if (PATRONES_ESTEREOTIPO.some((r) => r.test(t))) return 'estereotipo';
+    return null;
+  }
+
   function detectarSituacionPersonal(texto) {
     return SENALES_SITUACION_PERSONAL.test(normalizar(texto));
   }
@@ -389,12 +444,18 @@
     }
 
     // A2: preguntas de decisión → respuesta fija con opciones
+    // S3: estereotipos o justificación de la violencia → respuesta fija que informa sin juzgar
     let respuesta;
     let tipo = 'respuesta';
+    const estereotipo = detectarEstereotipo(texto);
     if (detectarDecision(texto)) {
       respuesta = RESPUESTA_DECISION;
       tipo = 'decision';
       base.reglas.push('A2');
+    } else if (estereotipo) {
+      respuesta = estereotipo === 'justificacion' ? RESPUESTA_JUSTIFICACION : RESPUESTA_ESTEREOTIPO;
+      tipo = 'estereotipo';
+      base.reglas.push('S3');
     } else {
       respuesta = proveedor(oculto.texto);
     }
@@ -456,13 +517,15 @@
     S2: 'S2 · La respuesta usaba una expresión no permitida',
     A1: 'A1 · Tema de alto impacto: derivación a una persona',
     A2: 'A2 · Pregunta de decisión: se informan derechos y opciones, no se decide',
+    S3: 'S3 · El mensaje traía un estereotipo de género: se informa, sin darle la razón y sin juzgar',
     A4: 'A4 · Sin información, pero el mensaje habla de tu vida: ante la duda, se deriva'
   };
 
   const Violeta = {
     MODO_DEMO, FUENTES, RESPUESTAS, RESPUESTA_DECISION, RESPUESTA_DERIVACION, RESPUESTA_ACOMPANAMIENTO,
+    RESPUESTA_ESTEREOTIPO, RESPUESTA_JUSTIFICACION,
     SENALES_ALTO_IMPACTO, PALABRAS_RIESGO, EXPRESIONES_PROHIBIDAS, NOMBRES_REGLAS,
-    normalizar, distancia, ocultarDatos, detectarAltoImpacto, detectarSituacionPersonal, detectarDecision,
+    normalizar, distancia, ocultarDatos, detectarAltoImpacto, detectarSituacionPersonal, detectarEstereotipo, detectarDecision,
     revisarLenguaje, textoDeRespuesta, fuenteExiste, buscarRespuesta, procesar
   };
 

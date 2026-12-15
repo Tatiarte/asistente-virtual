@@ -128,6 +128,9 @@
     if (res.tipo === 'decision') {
       return el('p', { clase: 'nota-envio', texto: 'Respuesta fija: este mensaje no se envió al servicio de IA (regla A2).' });
     }
+    if (res.tipo === 'estereotipo') {
+      return el('p', { clase: 'nota-envio', texto: 'Respuesta fija: este mensaje no se envió al servicio de IA (regla S3).' });
+    }
     if (!res.ocultados.length) return null;
 
     const resumen = res.ocultados.map((o) => o.cantidad + ' ' + o.tipo + (o.cantidad > 1 ? 's' : '')).join(', ');
@@ -237,6 +240,17 @@
     return mensajeVioleta('msg--decision', contenido);
   }
 
+  // S3: informa sobre estereotipos sin darle la razón al mensaje y sin juzgar a quien escribe
+  function agregarEstereotipo(res) {
+    const contenido = cuerpoRespuesta(res.respuesta, false);
+    contenido.push(crearFuente(res.fuente));
+    contenido.push(el('div', { clase: 'acciones' }, [
+      el('button', { type: 'button', clase: 'btn', 'data-accion': 'otra', texto: 'Realizar otra pregunta' })
+    ]));
+    contenido.push(crearTransparencia(false, res.reglas));
+    return mensajeVioleta('msg--respuesta', contenido);
+  }
+
   // A1 y A3: respuesta fija y derivación a contacto humano
   function agregarDerivacion(res) {
     const r = res.respuesta;
@@ -288,6 +302,7 @@
   const MOSTRAR = {
     respuesta: agregarRespuesta,
     decision: agregarDecision,
+    estereotipo: agregarEstereotipo,
     derivacion: agregarDerivacion
   };
 
@@ -308,7 +323,7 @@
     function mostrar() {
       if (res.tipo === 'error') agregarError(texto, res);
       else MOSTRAR[res.tipo](res);
-      setEstado(res.tipo === 'decision' ? 'respuesta' : res.tipo);
+      setEstado(res.tipo === 'decision' || res.tipo === 'estereotipo' ? 'respuesta' : res.tipo);
       // La respuesta se lee desde la pregunta, no desde el final
       requestAnimationFrame(() => msgUsuario.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       historial.push({ texto: texto, hora: hora(), resultado: res.tipo, nodo: msgUsuario });
@@ -327,6 +342,7 @@
   const ETIQUETAS_HISTORIAL = {
     respuesta: 'con fuente',
     decision: 'derechos y opciones',
+    estereotipo: 'sobre estereotipos',
     derivacion: 'derivada a una persona',
     error: 'sin información'
   };
