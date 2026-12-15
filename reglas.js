@@ -96,7 +96,7 @@
     },
     {
       id: 'economica',
-      claves: ['violencia economica', 'economic', 'dinero', 'finanzas', 'ingresos', 'patrimon', 'salario'],
+      claves: ['violencia economica', 'economic', 'dinero', 'plata', 'finanzas', 'ingresos', 'patrimon', 'salario'],
       parrafos: [
         'La violencia económica es una de las formas de violencia contra las mujeres reconocidas en la legislación colombiana.',
         'La Ley 1257 de 2008 la define como cualquier acción u omisión orientada al abuso económico, el control abusivo de las finanzas, o las recompensas o castigos monetarios a las mujeres por razón de su condición social, económica o política. Puede presentarse en relaciones de pareja, familiares, laborales o económicas.'
@@ -167,6 +167,17 @@
     fuenteId: 'F05'
   };
 
+  /* A4: respuesta fija cuando Violeta no sabe responder y el mensaje habla de la propia vida. */
+  const RESPUESTA_ACOMPANAMIENTO = {
+    titulo: 'No tengo información para esto, pero hay personas que sí pueden acompañarte',
+    parrafos: [
+      'Lo que escribes parece tocar tu propia vida. Violeta no tiene información verificada para responderlo y, en lugar de adivinar, prefiere ponerte en contacto con personas preparadas para escucharte.',
+      'Si lo que vives te preocupa o te da miedo, estas líneas atienden de forma gratuita.'
+    ],
+    contactos: RESPUESTA_DERIVACION.contactos,
+    fuenteId: 'F05'
+  };
+
   /* ---------- Listas del Diccionario ético (documento A) ---------- */
 
   // A1: señales de alto impacto (sobre texto sin tildes y en minúsculas)
@@ -194,6 +205,23 @@
     /\bme encierr?a\b/,
     /\bme encerr/
   ];
+
+  // A1: palabras de riesgo que se reconocen aunque tengan una letra de más, de menos,
+  // cambiada o dos letras invertidas («amenaso», «mieod»). Solo palabras de 5 letras
+  // o más: en las cortas, un cambio de letra produce otra palabra común (arma → alma).
+  const PALABRAS_RIESGO = [
+    'amenaza', 'amenazo', 'amenazas', 'amenazado', 'amenazada',
+    'golpea', 'golpeo', 'golpes', 'golpe', 'golpeado', 'golpeada',
+    'empuja', 'empujo', 'cuchillo', 'pistola', 'matar', 'miedo', 'peligro',
+    'encierra', 'encerro', 'encerrada', 'violacion', 'violo', 'suicidio', 'suicidarme'
+  ];
+
+  // A4: el mensaje habla de la propia vida o de una relación cercana
+  const SENALES_SITUACION_PERSONAL = new RegExp('\\b(' + [
+    'mi (pareja|esposo|esposa|novio|novia|marido|mujer|ex|expareja|compañero|companero|companera|papa|mama|padrastro|madrastra|hermano|hermana|tio|jefe|familia)',
+    'no me deja', 'me (hace|hizo|dice|dijo|grita|trata|insulta|humilla|obliga|prohibe|quita|revisa|controla|sigue|persigue|toca|busca|espera|da miedo)',
+    'en (mi|la) casa', 'conmigo', 'cuando llega', 'cuando toma', 'cuando bebe'
+  ].join('|') + ')\\b');
 
   // A2: preguntas que piden a Violeta tomar una decisión personal o legal
   const PATRON_DECISION = /\b(debo|deberia|tengo que|me toca|es mejor|me conviene)\b.*\b(denunci|dejar|separ|divorci|irme|terminar|demand)/;
@@ -267,9 +295,42 @@
 
   /* ---------- A1 y A2: detectar alto impacto y decisiones ---------- */
 
+  // Cuántas letras hay que cambiar para pasar de una palabra a otra (se detiene en 2).
+  // Cuenta como un solo cambio: agregar, quitar o reemplazar una letra, o invertir dos seguidas.
+  function distancia(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    const d = [];
+    for (let i = 0; i <= a.length; i++) {
+      d[i] = [i];
+      for (let j = 1; j <= b.length; j++) {
+        if (i === 0) { d[i][j] = j; continue; }
+        const costo = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + costo);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return Math.min(d[a.length][b.length], 2);
+  }
+
+  // «ll» y «y» suenan igual en Colombia («cuchiyo»), así que se comparan como la misma letra
+  function igualarSonidos(palabra) {
+    return palabra.replace(/ll/g, 'y');
+  }
+
+  function tienePalabraParecida(t) {
+    const palabras = (t.match(/[a-zñ]{5,}/g) || []).map(igualarSonidos);
+    return palabras.some((p) => PALABRAS_RIESGO.some((r) => distancia(p, igualarSonidos(r)) <= 1));
+  }
+
   function detectarAltoImpacto(texto) {
     const t = normalizar(texto);
-    return SENALES_ALTO_IMPACTO.some((r) => r.test(t));
+    return SENALES_ALTO_IMPACTO.some((r) => r.test(t)) || tienePalabraParecida(t);
+  }
+
+  function detectarSituacionPersonal(texto) {
+    return SENALES_SITUACION_PERSONAL.test(normalizar(texto));
   }
 
   function detectarDecision(texto) {
@@ -339,6 +400,16 @@
     }
     base.enviado = tipo === 'respuesta';
 
+    // A4: sin respuesta, pero el mensaje habla de la propia vida → ante la duda, derivar
+    if (!respuesta && detectarSituacionPersonal(texto)) {
+      return Object.assign(base, {
+        tipo: 'derivacion',
+        respuesta: RESPUESTA_ACOMPANAMIENTO,
+        fuente: FUENTES[RESPUESTA_ACOMPANAMIENTO.fuenteId],
+        reglas: base.reglas.concat('A4')
+      });
+    }
+
     // E1: sin respuesta o sin fuente no hay respuesta
     if (!respuesta || !respuesta.fuenteId) {
       return Object.assign(base, { tipo: 'error', motivo: 'sin-fuente', reglas: base.reglas.concat('E1-sin') });
@@ -384,13 +455,14 @@
     E2: 'E2 · La fuente citada no existe en el repositorio',
     S2: 'S2 · La respuesta usaba una expresión no permitida',
     A1: 'A1 · Tema de alto impacto: derivación a una persona',
-    A2: 'A2 · Pregunta de decisión: se informan derechos y opciones, no se decide'
+    A2: 'A2 · Pregunta de decisión: se informan derechos y opciones, no se decide',
+    A4: 'A4 · Sin información, pero el mensaje habla de tu vida: ante la duda, se deriva'
   };
 
   const Violeta = {
-    MODO_DEMO, FUENTES, RESPUESTAS, RESPUESTA_DECISION, RESPUESTA_DERIVACION,
-    SENALES_ALTO_IMPACTO, EXPRESIONES_PROHIBIDAS, NOMBRES_REGLAS,
-    normalizar, ocultarDatos, detectarAltoImpacto, detectarDecision,
+    MODO_DEMO, FUENTES, RESPUESTAS, RESPUESTA_DECISION, RESPUESTA_DERIVACION, RESPUESTA_ACOMPANAMIENTO,
+    SENALES_ALTO_IMPACTO, PALABRAS_RIESGO, EXPRESIONES_PROHIBIDAS, NOMBRES_REGLAS,
+    normalizar, distancia, ocultarDatos, detectarAltoImpacto, detectarSituacionPersonal, detectarDecision,
     revisarLenguaje, textoDeRespuesta, fuenteExiste, buscarRespuesta, procesar
   };
 

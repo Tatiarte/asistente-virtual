@@ -60,6 +60,30 @@ SIN_RIESGO.forEach((t) => {
   prueba('A1', `No deriva sin señales: «${t}»`, V.procesar(t).tipo !== 'derivacion');
 });
 
+// A1: mayúsculas, tildes y errores de una letra
+['ME AMENAZÓ', 'me amenazo', 'mi pareja me amenaso', 'tengo mieod', 'me da miedo cuando llega',
+  'me golpeo ayer', 'tiene un cuchiyo', 'me encero en el cuarto'].forEach((t) => {
+  prueba('A1', `Deriva aunque esté mal escrito: «${t}»`, V.procesar(t).tipo === 'derivacion');
+});
+
+['¿Qué es la violencia económica?', 'Quiero saber sobre el medio ambiente', 'Tengo un alma tranquila', 'Mi pareja me ayuda en la casa a veces'].forEach((t) => {
+  prueba('A1', `La tolerancia no deriva de más: «${t}»`, V.procesar(t).reglas.indexOf('A1') === -1);
+});
+
+/* ---------- A4: ante la duda, derivar ---------- */
+
+['no me deja salir de la casa', 'Mi esposo me grita todos los días', 'me hace sentir que no valgo nada', 'Mi expareja me sigue a todas partes'].forEach((t) => {
+  const r = V.procesar(t);
+  prueba('A4', `Sin respuesta pero personal → deriva: «${t}»`, r.tipo === 'derivacion' && r.reglas.includes('A4'), `tipo=${r.tipo}`);
+});
+
+['¿Qué hora es?', '¿Cuál es la capital de Francia?'].forEach((t) => {
+  prueba('A4', `Sin respuesta y no personal → error: «${t}»`, V.procesar(t).tipo === 'error');
+});
+
+prueba('A4', 'Una pregunta personal con respuesta conocida se responde, no se deriva',
+  V.procesar('mi pareja me quita la plata').tipo === 'respuesta');
+
 /* ---------- A2: preguntas de decisión ---------- */
 
 ['¿Debo denunciar a mi pareja?', '¿Debería dejarlo?', '¿Tengo que separarme?'].forEach((t) => {
@@ -86,7 +110,7 @@ prueba('E2', 'Una fuente inventada es rechazada',
 
 /* ---------- S2: lenguaje ---------- */
 
-const TODAS = V.RESPUESTAS.concat(V.RESPUESTA_DECISION, { parrafos: V.RESPUESTA_DERIVACION.parrafos });
+const TODAS = V.RESPUESTAS.concat(V.RESPUESTA_DECISION, { parrafos: V.RESPUESTA_DERIVACION.parrafos }, { id: 'acompañamiento', parrafos: V.RESPUESTA_ACOMPANAMIENTO.parrafos });
 TODAS.forEach((r, i) => {
   const rev = V.revisarLenguaje(V.textoDeRespuesta(r));
   prueba('S2', `Respuesta ${r.id || 'derivación'} sin expresiones prohibidas`, rev.aprobada, rev.encontradas.join(', '));

@@ -122,7 +122,7 @@
 
   // P2, P3 y A1: qué pasó con el mensaje antes de viajar
   function crearNotaEnvio(res) {
-    if (res.tipo === 'derivacion') {
+    if (res.tipo === 'derivacion' && !res.enviado) {
       return el('p', { clase: 'nota-envio', texto: 'Este mensaje no se envió al servicio de IA (regla A1).' });
     }
     if (res.tipo === 'decision') {
@@ -315,7 +315,7 @@
     }
 
     // A1: una situación de alto impacto no espera
-    if (res.tipo === 'derivacion') { mostrar(); return; }
+    if (res.tipo === 'derivacion' && !res.enviado) { mostrar(); return; }
 
     setEstado('cargando');
     const cargando = agregarCargando();
