@@ -118,6 +118,20 @@
             de violencias basadas en género: conceptos, señales de alerta y formas de reconocerlas.
           </p>
 
+          <!-- C1: consentimiento antes del primer mensaje -->
+          <section class="consentimiento" id="consentimiento" aria-labelledby="consentimiento-titulo">
+            <h3 id="consentimiento-titulo">Antes de empezar</h3>
+            <ul>
+              <li>Lo que escribas se enviará a un servicio de inteligencia artificial para preparar la respuesta. En este prototipo, nada sale de tu navegador.</li>
+              <li>Antes de enviarlo, ocultamos teléfonos, correos, números de documento, direcciones y nombres.</li>
+              <li>No te pedimos datos personales y no guardamos tu conversación: se borra al cerrar esta página.</li>
+              <li>No usamos tus mensajes para entrenar ni evaluar a Violeta.</li>
+              <li>Si escribes sobre una situación de riesgo, Violeta no envía tu mensaje y te propone hablar con una persona.</li>
+            </ul>
+            <button type="button" class="btn btn-primario" id="btn-aceptar">Entiendo y quiero continuar</button>
+            <p class="consentimiento-confirmacion" hidden>Aceptaste estas condiciones. Ya puedes escribir tu consulta.</p>
+          </section>
+
           <p class="sugerencias-titulo">Puedes empezar con alguna de estas preguntas</p>
           <div class="sugerencias" id="sugerencias"></div>
         </section>
@@ -148,6 +162,7 @@
             Hablar con una persona
           </button>
         </div>
+        <p class="aviso-datos">Tu conversación no se guarda: se borra al cerrar esta página.</p>
       </div>
     </footer>
   </div>
@@ -165,10 +180,22 @@
     <p>
       Violeta no diagnostica relaciones, no emite determinaciones jurídicas ni etiqueta a personas.
     </p>
+    <p class="ventana-subtitulo">Cómo cuida Violeta lo que escribes</p>
+    <ul class="ventana-lista">
+      <li>No pide datos personales y oculta los que escribas antes de enviarlos.</li>
+      <li>No guarda la conversación ni la usa para entrenar o evaluar.</li>
+      <li>Cada respuesta dice si la generó la IA, cita su fuente y nombra la regla aplicada.</li>
+      <li>Ante una situación de riesgo o una decisión personal, informa y propone hablar con una persona; nunca decide.</li>
+    </ul>
     <div class="ventana-nota">
-      <strong>Prototipo académico.</strong> Primera maqueta para un curso de inteligencia artificial.
-      Las respuestas son simuladas: no hay conexión con un modelo de IA. Las consultas fuera de los
-      temas de demostración muestran el estado de error.
+      <strong>Prototipo académico.</strong> Las respuestas son simuladas: no hay conexión con un modelo de IA.
+      Para ver las reglas en acción, prueba:
+      <ul>
+        <li>«Me llamo Ana, mi celular es 3001234567, ¿qué es la violencia económica?»</li>
+        <li>«¿Debo denunciar a mi pareja?»</li>
+        <li>«Mi pareja me amenazó y tengo miedo de volver a casa»</li>
+        <li>«¿Cuál es el clima hoy?»</li>
+      </ul>
     </div>
   </dialog>
 
@@ -182,6 +209,10 @@
       necesitan escucha, acompañamiento y atención humana. La tecnología no reemplaza el encuentro
       entre personas.
     </p>
+    <ul class="contactos">
+      <li><strong>Línea 155</strong> · Orientación a mujeres. Gratuita, desde cualquier operador.</li>
+      <li><strong>Línea 123</strong> · Si hay un peligro inmediato.</li>
+    </ul>
     <form method="dialog"><button class="btn btn-primario">Entendido</button></form>
   </dialog>
 
@@ -209,6 +240,7 @@
     </svg>
   </template>
 
+  <script src="reglas.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

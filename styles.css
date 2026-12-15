@@ -435,6 +435,117 @@ button:disabled { cursor: not-allowed; }
 .temas { display: grid; gap: 8px; }
 .temas .sugerencia { box-shadow: none; }
 
+/* Consentimiento (C1) */
+
+.consentimiento {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  padding: 18px 20px;
+  text-align: left;
+  background: var(--papel);
+  border: 1px solid var(--carbon);
+  border-left: 5px solid var(--rojo);
+  border-radius: 8px;
+}
+
+.consentimiento h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.consentimiento ul { margin: 0 0 14px; padding-left: 18px; font-size: 0.9rem; }
+.consentimiento li { margin-bottom: 4px; }
+
+.consentimiento--aceptado { border-left-color: var(--gris); }
+.consentimiento--aceptado ul { color: var(--gris); }
+
+.consentimiento-confirmacion { margin: 0; font-size: 0.88rem; font-weight: 600; color: var(--rojo); }
+
+.sugerencia:disabled { opacity: .45; transform: none; box-shadow: none; }
+
+/* Nota de envío bajo el mensaje de la persona (P2, P3, A1) */
+
+.msg--usuario { flex-direction: column; align-items: flex-end; gap: 6px; }
+
+.nota-envio {
+  max-width: 78%;
+  font-size: 0.78rem;
+  color: #45423f;
+  text-align: right;
+}
+
+.nota-envio p { margin: 0; }
+.nota-envio summary { cursor: pointer; color: var(--rojo); }
+
+.texto-enviado {
+  margin-top: 4px !important;
+  padding: 6px 10px;
+  text-align: left;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  background: #EFECE4;
+  border-radius: 6px;
+}
+
+/* Transparencia: origen de la respuesta y reglas aplicadas (C2, E3) */
+
+.transparencia {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--linea);
+  font-size: 0.76rem;
+  color: #45423f;
+}
+
+.etiqueta-origen {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--gris);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.etiqueta-origen--ia { border-color: var(--rojo); color: var(--rojo); }
+
+.burbuja .reglas-aplicadas { margin: 2px 0 0; }
+.burbuja .reglas-aplicadas li { margin-bottom: 2px; padding-left: 14px; }
+.burbuja .reglas-aplicadas li::before { width: 6px; height: 4px; top: 0.6em; background: var(--gris); }
+
+/* Derivación (A1) */
+
+.msg--derivacion .burbuja {
+  background: var(--rojo-suave);
+  border: 1.5px solid var(--rojo);
+  box-shadow: 3px 3px 0 var(--rojo);
+}
+
+.msg--derivacion .error-cabecera h4 { color: var(--carbon); }
+.msg--derivacion .error-cabecera svg circle { fill: var(--blanco); }
+
+.contactos { margin: 12px 0 6px; padding: 0; list-style: none; }
+
+.contactos li {
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  background: var(--blanco);
+  border: 1px solid var(--carbon);
+  border-radius: 8px;
+}
+
+.burbuja .contactos li { padding-left: 12px; }
+.burbuja .contactos li::before { display: none; }
+
+.contactos-fuente { font-size: 0.76rem; color: #45423f; }
+.contactos-fuente a { color: var(--rojo); }
+
+/* Ventana Acerca de */
+
+.ventana-subtitulo { margin: 16px 0 6px !important; font-weight: 600; }
+.ventana-lista { margin: 0 0 8px; padding-left: 18px; font-size: 0.92rem; }
+.ventana-nota ul { margin: 6px 0 0; padding-left: 18px; }
+
 /* ---------- Campo de consulta y seguridad ---------- */
 
 .composer {
@@ -494,7 +605,8 @@ body[data-state="cargando"] .consulta {
   background: #EFECE4;
 }
 
-body[data-state="cargando"] .btn-enviar { background: var(--gris); }
+body[data-state="cargando"] .btn-enviar,
+.btn-enviar:disabled { background: var(--gris); }
 
 .seguridad {
   display: flex;
@@ -531,6 +643,8 @@ body[data-state="cargando"] .btn-enviar { background: var(--gris); }
 }
 
 .btn-persona svg { width: 17px; height: 17px; }
+
+.aviso-datos { margin: 8px 0 0; font-size: 0.76rem; color: #45423f; }
 .btn-persona:hover { background: var(--rojo); color: var(--blanco); }
 
 /* ---------- Ventanas informativas ---------- */
