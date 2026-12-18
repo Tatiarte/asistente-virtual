@@ -1,2 +1,3 @@
 # Fuentes con derechos de autor: se citan en la bitácora, no se suben
 docs/fuentes/*.pdf
+.DS_Store

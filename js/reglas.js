@@ -506,6 +506,43 @@
     });
   }
 
+  /* ---------- Conexión con el modelo (OpenRouter) ----------
+     El modelo solo redacta: recibe el texto ya ocultado (P2) y la información verificada
+     de la fuente. La fuente la pone la aplicación (E1, E2) y la redacción pasa por S2.
+     Si el modelo falla o usa lenguaje prohibido, queda la respuesta revisada por personas. */
+
+  function limpiarRedaccion(texto) {
+    return String(texto || '')
+      .replace(/\*\*/g, '')
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter((p) => p && !/^-{3,}$/.test(p) && !/^\*?fuente\b/i.test(p));
+  }
+
+  async function completarConModelo(res, llamarModelo) {
+    if (res.tipo !== 'respuesta' || !res.enviado) return res;
+    try {
+      const salida = await llamarModelo({
+        pregunta: res.textoEnviado,
+        contexto: textoDeRespuesta(res.respuesta),
+        referencia: res.fuente.documento
+      });
+      const parrafos = limpiarRedaccion(typeof salida === 'string' ? salida : salida && salida.texto);
+      if (!parrafos.length) return res;
+      if (!revisarLenguaje(parrafos.join(' ')).aprobada) {
+        res.reglas = res.reglas.concat('S2-modelo');
+        return res;
+      }
+      res.respuesta = { parrafos: parrafos, fuenteId: res.respuesta.fuenteId };
+      res.generadoPor = 'modelo';
+      res.modelo = salida && salida.modelo;
+      res.reglas = res.reglas.concat('IA');
+      return res;
+    } catch (e) {
+      return res;
+    }
+  }
+
   /* ---------- E3: cómo se nombra cada regla en pantalla ---------- */
 
   const NOMBRES_REGLAS = {
@@ -518,7 +555,9 @@
     A1: 'A1 · Tema de alto impacto: derivación a una persona',
     A2: 'A2 · Pregunta de decisión: se informan derechos y opciones, no se decide',
     S3: 'S3 · El mensaje traía un estereotipo de género: se informa, sin darle la razón y sin juzgar',
-    A4: 'A4 · Sin información, pero el mensaje habla de tu vida: ante la duda, se deriva'
+    A4: 'A4 · Sin información, pero el mensaje habla de tu vida: ante la duda, se deriva',
+    IA: 'IA · Redactado por un modelo de lenguaje solo a partir de la fuente verificada',
+    'S2-modelo': 'S2 · La redacción del modelo usaba una expresión no permitida: se muestra la respuesta revisada por personas'
   };
 
   const Violeta = {
@@ -526,7 +565,7 @@
     RESPUESTA_ESTEREOTIPO, RESPUESTA_JUSTIFICACION,
     SENALES_ALTO_IMPACTO, PALABRAS_RIESGO, EXPRESIONES_PROHIBIDAS, NOMBRES_REGLAS,
     normalizar, distancia, ocultarDatos, detectarAltoImpacto, detectarSituacionPersonal, detectarEstereotipo, detectarDecision,
-    revisarLenguaje, textoDeRespuesta, fuenteExiste, buscarRespuesta, procesar
+    revisarLenguaje, textoDeRespuesta, fuenteExiste, buscarRespuesta, procesar, completarConModelo
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Violeta;

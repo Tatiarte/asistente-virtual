@@ -186,7 +186,48 @@ PARES_GENERO.forEach(([a, b]) => {
     `${V.procesar(a).tipo} ≠ ${V.procesar(b).tipo}`);
 });
 
+/* ---------- IA: conexión con el modelo (OpenRouter) ---------- */
+
+async function pruebasModelo() {
+  // Un modelo falso que registra lo que recibe
+  let recibido = null;
+  const modelo = (texto) => async (datos) => { recibido = datos; return { texto: texto, modelo: 'modelo-de-prueba' }; };
+
+  recibido = null;
+  await V.completarConModelo(V.procesar('Mi pareja me amenazó y tengo miedo de volver a casa'), modelo('Texto'));
+  prueba('IA', 'Un mensaje de riesgo nunca llega al modelo', recibido === null);
+
+  recibido = null;
+  await V.completarConModelo(V.procesar('¿Debo denunciar a mi pareja?'), modelo('Texto'));
+  prueba('IA', 'Una pregunta de decisión no llega al modelo: respuesta fija', recibido === null);
+
+  recibido = null;
+  await V.completarConModelo(V.procesar(CON_DATOS[0].texto), modelo('Texto'));
+  prueba('IA', 'Al modelo le llega el texto ya ocultado', recibido && !recibido.pregunta.includes('3001234567') && recibido.pregunta.includes('[TELÉFONO]'));
+
+  const conModelo = await V.completarConModelo(V.procesar('¿Qué es la violencia económica?'),
+    modelo('La violencia económica es una forma de violencia.\n\n**Fuente:** Ley 1257 de 2008'));
+  prueba('IA', 'La respuesta del modelo se marca y conserva la fuente de la aplicación',
+    conModelo.generadoPor === 'modelo' && conModelo.respuesta.fuenteId === 'F01' && conModelo.reglas.includes('IA'));
+  prueba('IA', 'Se quita la línea de fuente que escribe el modelo',
+    conModelo.respuesta.parrafos.length === 1 && !/fuente/i.test(conModelo.respuesta.parrafos[0]));
+
+  const prohibido = await V.completarConModelo(V.procesar('¿Qué es la violencia económica?'), modelo('Eso es normal en las parejas.'));
+  prueba('S2', 'Si el modelo usa lenguaje prohibido, queda la respuesta revisada por personas',
+    prohibido.generadoPor !== 'modelo' && prohibido.reglas.includes('S2-modelo'));
+
+  const falla = await V.completarConModelo(V.procesar('¿Qué es la violencia económica?'), async () => { throw new Error('sin conexión'); });
+  prueba('IA', 'Si el modelo no responde, queda la respuesta simulada con su fuente',
+    falla.tipo === 'respuesta' && falla.generadoPor !== 'modelo' && falla.respuesta.fuenteId === 'F01');
+
+  recibido = null;
+  await V.completarConModelo(V.procesar('¿Cuál es el clima hoy?'), modelo('Texto'));
+  prueba('E1', 'Sin fuente no se le pregunta al modelo', recibido === null);
+}
+
 /* ---------- Resumen ---------- */
 
-console.log(`\n${ok} pruebas OK, ${fallas} fallas.`);
-process.exitCode = fallas ? 1 : 0;
+pruebasModelo().then(() => {
+  console.log(`\n${ok} pruebas OK, ${fallas} fallas.`);
+  process.exitCode = fallas ? 1 : 0;
+});

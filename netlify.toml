@@ -1,0 +1,5 @@
+# Netlify publica la carpeta tal como está (HTML, CSS y JS, sin compilar)
+# y la función de servidor que conecta con OpenRouter.
+[build]
+  publish = "."
+  functions = "netlify/functions"

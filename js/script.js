@@ -2,7 +2,8 @@
    VIOLETA — lógica del prototipo
    Estados: vacio · cargando · respuesta · error · derivacion
    Las reglas de uso responsable viven en reglas.js.
-   Todas las respuestas son simuladas (no hay modelo de IA).
+   Las respuestas informativas las redacta un modelo por OpenRouter
+   (función de servidor en Netlify); sin conexión, se usan las simuladas.
    ========================================================== */
 
 (function () {
@@ -10,6 +11,8 @@
 
   const V = window.Violeta;
   const TIEMPO_CARGA = 1800; // ms de simulación
+  const URL_MODELO = '/.netlify/functions/violeta';
+  const ESPERA_MAXIMA = 20000; // ms antes de quedarse con la respuesta simulada
 
   const SUGERENCIAS = [
     '¿Qué es la violencia económica?',
@@ -155,11 +158,11 @@
   }
 
   // C2 y E3: quién escribió la respuesta y qué regla se aplicó
-  function crearTransparencia(generadoPorIA, reglas) {
+  function crearTransparencia(generadoPorIA, reglas, etiqueta) {
     return el('div', { clase: 'transparencia' }, [
       el('span', {
         clase: 'etiqueta-origen' + (generadoPorIA ? ' etiqueta-origen--ia' : ''),
-        texto: generadoPorIA ? 'Generado por IA · simulado en este prototipo' : 'Respuesta fija, escrita por personas'
+        texto: etiqueta || (generadoPorIA ? 'Generado por IA · simulado en este prototipo' : 'Respuesta fija, escrita por personas')
       }),
       el('ul', { clase: 'reglas-aplicadas', 'aria-label': 'Reglas aplicadas' },
         reglas.map((r) => el('li', { texto: V.NOMBRES_REGLAS[r] || r })))
@@ -224,7 +227,8 @@
     const contenido = cuerpoRespuesta(res.respuesta, res.cercano);
     contenido.push(crearFuente(res.fuente));
     contenido.push(crearValoracion());
-    contenido.push(crearTransparencia(true, res.reglas));
+    const etiqueta = res.generadoPor === 'modelo' ? `Generado por IA · ${res.modelo || 'modelo de lenguaje'}` : null;
+    contenido.push(crearTransparencia(true, res.reglas, etiqueta));
     return mensajeVioleta('msg--respuesta', contenido);
   }
 
@@ -334,7 +338,31 @@
 
     setEstado('cargando');
     const cargando = agregarCargando();
+
+    // Solo las respuestas informativas viajan al modelo, ya ocultadas
+    if (res.tipo === 'respuesta' && res.enviado) {
+      V.completarConModelo(res, llamarModelo).then(() => { cargando.remove(); mostrar(); });
+      return;
+    }
     setTimeout(() => { cargando.remove(); mostrar(); }, TIEMPO_CARGA);
+  }
+
+  // Pide la redacción a la función de servidor; si no responde, se usa la respuesta simulada
+  async function llamarModelo(datos) {
+    const control = new AbortController();
+    const espera = setTimeout(() => control.abort(), ESPERA_MAXIMA);
+    try {
+      const r = await fetch(URL_MODELO, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos),
+        signal: control.signal
+      });
+      if (!r.ok) throw new Error('sin conexión con el modelo');
+      return await r.json();
+    } finally {
+      clearTimeout(espera);
+    }
   }
 
   /* ---------- Historial ---------- */
