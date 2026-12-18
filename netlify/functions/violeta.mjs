@@ -47,8 +47,10 @@ export default async (req) => {
     },
     body: JSON.stringify({
       models: modelos,
-      max_tokens: 400,
+      max_tokens: 1000,
       temperature: 0.2,
+      // Algunos modelos «piensan» antes de responder y gastan ahí los tokens: se les pide no hacerlo
+      reasoning: { enabled: false },
       messages: [
         { role: 'system', content: INSTRUCCIONES },
         { role: 'user', content: `Información verificada (${referencia || 'Repositorio de Violeta'}): ${contexto}\n\nPregunta: ${pregunta}` }
@@ -75,7 +77,14 @@ export default async (req) => {
 
   const json = await respuesta.json();
   const texto = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
-  if (!texto) return Response.json({ error: 'sin-respuesta' }, { status: 502 });
+  if (!texto) {
+    const eleccion = json.choices && json.choices[0];
+    return Response.json({
+      error: 'sin-respuesta',
+      modelo: json.model,
+      fin: eleccion && eleccion.finish_reason
+    }, { status: 502 });
+  }
 
   return Response.json({ texto, modelo: json.model || modelos[0] });
 };
