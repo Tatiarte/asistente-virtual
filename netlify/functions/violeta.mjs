@@ -34,7 +34,10 @@ export default async (req) => {
     pregunta.trim() && pregunta.length <= MAX_PREGUNTA && contexto.length <= MAX_CONTEXTO;
   if (!valida) return Response.json({ error: 'solicitud-invalida' }, { status: 400 });
 
-  const respuesta = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+  // OPENROUTER_MODEL puede traer varios modelos separados por comas: si el primero está saturado,
+  // OpenRouter pasa al siguiente
+  const modelos = modelo.split(',').map((m) => m.trim()).filter(Boolean);
+  const pedir = () => fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${clave}`,
@@ -43,7 +46,7 @@ export default async (req) => {
       'X-Title': 'Violeta'
     },
     body: JSON.stringify({
-      model: modelo,
+      models: modelos,
       max_tokens: 400,
       temperature: 0.2,
       messages: [
@@ -52,6 +55,13 @@ export default async (req) => {
       ]
     })
   });
+
+  // Los modelos gratuitos se saturan a ratos (429): se reintenta una vez
+  let respuesta = await pedir();
+  if (respuesta.status === 429) {
+    await new Promise((listo) => setTimeout(listo, 1500));
+    respuesta = await pedir();
+  }
 
   // El motivo del proveedor ayuda a diagnosticar (clave, modelo, límite); la clave nunca se devuelve
   if (!respuesta.ok) {
@@ -67,5 +77,5 @@ export default async (req) => {
   const texto = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
   if (!texto) return Response.json({ error: 'sin-respuesta' }, { status: 502 });
 
-  return Response.json({ texto, modelo });
+  return Response.json({ texto, modelo: json.model || modelos[0] });
 };
