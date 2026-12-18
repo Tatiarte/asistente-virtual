@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Violeta · Matriz de selección de proveedor</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { height: auto; }
+    .calc { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+    .calc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .calc-header svg { width: 48px; height: 48px; flex: none; }
+    .calc-header h1 { font-family: var(--serif); font-size: 1.7rem; margin: 0; letter-spacing: .02em; }
+    .calc-header p { margin: 0; color: var(--gris); }
+    .intro { color: var(--gris); margin: 0 0 24px; }
+    .tarjeta { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 20px; margin-bottom: 20px; }
+    .tarjeta h2 { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 4px; }
+    .tarjeta h2 span { color: var(--rojo); }
+    .ayuda { color: var(--gris); font-size: .92rem; margin: 0 0 14px; }
+    label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 4px; }
+    select, input { font: inherit; color: var(--carbon); background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; width: 100%; }
+    .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn-calc { border: 1px solid var(--rojo); background: transparent; color: var(--rojo); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+    th { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); }
+    td input { width: 64px; padding: 4px 6px; }
+    td select { width: auto; padding: 4px 6px; }
+    .opcion small { display: block; color: var(--gris); font-size: .82rem; }
+    .tabla-scroll { overflow-x: auto; }
+    .total { font-family: var(--serif); font-size: 1.15rem; }
+    .gana { background: var(--rojo-suave); }
+    .descartada { color: var(--gris); text-decoration: line-through; }
+    .cabe { color: #2f6b3a; font-weight: 600; }
+    .no-cabe { color: var(--rojo); font-weight: 600; }
+    .error { color: var(--rojo); font-weight: 600; margin: 0 0 10px; }
+    .grande { font-family: var(--serif); font-size: 1.3rem; margin: 12px 0 0; }
+    .control { font-weight: 600; margin: 8px 0 0; }
+    .datos li { margin-bottom: 6px; }
+    .fuentes { font-size: .88rem; color: var(--gris); }
+    .fuentes a, .volver { color: var(--rojo); }
+  </style>
+</head>
+<body>
+  <main class="calc">
+
+    <header class="calc-header">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#A92732"/>
+        <g fill="#F8F6F0">
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(0 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(72 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(144 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(216 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(288 24 20)"/>
+        </g>
+        <circle cx="24" cy="20" r="3.2" fill="#242424"/>
+        <path d="M24 27 V42" stroke="#F8F6F0" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>VIOLETA · Matriz de selección de proveedor</h1>
+        <p>¿Qué modelo usamos? Criterios, no nombres.</p>
+      </div>
+    </header>
+    <p class="intro">Tres opciones, cuatro criterios y una elección justificada con números. <a class="volver" href="index.html">Volver al asistente</a> · <a class="volver" href="calculadora.html">Calculadora de costos</a></p>
+
+    <!-- 1. Pesos -->
+    <section class="tarjeta">
+      <h2><span>1.</span> Pesos: cuánto importa cada criterio</h2>
+      <p class="ayuda">Privacidad primero, luego acceso (costo y latencia) y calidad al final. Los pesos deben sumar 1.</p>
+      <div class="fila" id="pesos"></div>
+      <p class="error" id="error-pesos" hidden></p>
+      <p class="ayuda" id="suma-pesos"></p>
+    </section>
+
+    <!-- 2. Matriz -->
+    <section class="tarjeta">
+      <h2><span>2.</span> Puntajes de cada opción</h2>
+      <p class="ayuda">Del 1 al 5; en todos los criterios, 5 es lo mejor para Violeta (en costo, 5 = más barato; en latencia, 5 = más rápido). Un campo vacío no cuenta como cero.</p>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr id="cabecera"></tr></thead>
+          <tbody id="tabla-matriz"></tbody>
+        </table>
+      </div>
+      <p class="error" id="error-matriz" hidden></p>
+      <p class="grande" id="ganador"></p>
+      <div class="botones">
+        <button type="button" class="btn-calc" id="btn-violeta">Matriz de Violeta</button>
+        <button type="button" class="btn-calc" id="btn-control">Prueba de control: ejemplo del video</button>
+      </div>
+      <p class="control" id="resultado-control" hidden></p>
+    </section>
+
+    <!-- 3. Datos para puntuar -->
+    <section class="tarjeta">
+      <h2><span>3.</span> Datos para puntuar</h2>
+      <p class="ayuda">La matriz no se llena de memoria. Estos son los datos que tenemos; lo que falta se mide.</p>
+      <ul class="datos" id="datos"></ul>
+    </section>
+
+    <footer class="fuentes">
+      <p><strong>Fuentes.</strong> Tarifas de Claude: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic · Pricing</a>. Ministral 3 8B: <a href="https://openrouter.ai/mistralai/ministral-8b-2512" target="_blank" rel="noopener">OpenRouter</a> y <a href="https://ollama.com/library/ministral-3" target="_blank" rel="noopener">Ollama</a>, licencia Apache 2.0. Consultas del 18 de diciembre de 2026. Método: Riwi, Inteligencia Artificial, sesión 6.</p>
+    </footer>
+  </main>
+
+  <script src="js/matriz.js"></script>
+</body>
+</html>
