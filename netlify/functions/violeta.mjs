@@ -53,7 +53,15 @@ export default async (req) => {
     })
   });
 
-  if (!respuesta.ok) return Response.json({ error: 'proveedor' }, { status: 502 });
+  // El motivo del proveedor ayuda a diagnosticar (clave, modelo, límite); la clave nunca se devuelve
+  if (!respuesta.ok) {
+    const detalle = await respuesta.json().catch(() => ({}));
+    return Response.json({
+      error: 'proveedor',
+      estado: respuesta.status,
+      motivo: detalle.error && detalle.error.message
+    }, { status: 502 });
+  }
 
   const json = await respuesta.json();
   const texto = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
