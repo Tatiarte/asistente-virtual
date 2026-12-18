@@ -1,10 +1,10 @@
 /* ==========================================================
    VIOLETA — pruebas de las reglas de uso responsable
-   Ejecutar con:  node pruebas.js
+   Ejecutar con:  node pruebas/pruebas.js
    Cada prueba nombra la regla que comprueba (documento C).
    ========================================================== */
 
-const V = require('./reglas.js');
+const V = require('../js/reglas.js');
 
 let ok = 0;
 let fallas = 0;

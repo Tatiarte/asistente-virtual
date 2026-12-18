@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Violeta · Calculadora de costos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { height: auto; }
+    .calc { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+    .calc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .calc-header svg { width: 48px; height: 48px; flex: none; }
+    .calc-header h1 { font-family: var(--serif); font-size: 1.7rem; margin: 0; letter-spacing: .02em; }
+    .calc-header p { margin: 0; color: var(--gris); }
+    .intro { color: var(--gris); margin: 0 0 24px; }
+    .tarjeta { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 20px; margin-bottom: 20px; }
+    .tarjeta h2 { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 4px; }
+    .tarjeta h2 span { color: var(--rojo); }
+    .ayuda { color: var(--gris); font-size: .92rem; margin: 0 0 14px; }
+    label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 4px; }
+    select, input, textarea { font: inherit; color: var(--carbon); background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; width: 100%; }
+    textarea { resize: vertical; min-height: 70px; font-size: .92rem; }
+    .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .campo { margin-bottom: 14px; }
+    .conteo { font-size: .85rem; color: var(--gris); margin-top: 4px; }
+    .datos-modelo { font-size: .92rem; background: var(--rojo-suave); border-radius: 10px; padding: 10px 12px; }
+    .datos-modelo a { color: var(--rojo); }
+    .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-calc { border: 1px solid var(--rojo); background: transparent; color: var(--rojo); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
+    .btn-calc[aria-pressed="true"], .btn-calc.lleno { background: var(--rojo); color: var(--blanco); }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+    th { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); }
+    td input { width: 90px; padding: 4px 6px; }
+    .tabla-scroll { overflow-x: auto; }
+    .cabe { color: #2f6b3a; font-weight: 600; }
+    .no-cabe { color: var(--rojo); font-weight: 600; }
+    .error { color: var(--rojo); font-weight: 600; margin: 0 0 10px; }
+    .grande { font-family: var(--serif); font-size: 1.6rem; margin: 0 0 12px; }
+    .control { font-weight: 600; margin: 8px 0 0; }
+    .decision li { margin-bottom: 8px; }
+    .fuentes { font-size: .88rem; color: var(--gris); }
+    .fuentes a { color: var(--rojo); }
+    .volver { color: var(--rojo); }
+  </style>
+</head>
+<body>
+  <main class="calc">
+
+    <header class="calc-header">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#A92732"/>
+        <g fill="#F8F6F0">
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(0 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(72 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(144 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(216 24 20)"/>
+          <ellipse cx="24" cy="12.5" rx="4.6" ry="7" transform="rotate(288 24 20)"/>
+        </g>
+        <circle cx="24" cy="20" r="3.2" fill="#242424"/>
+        <path d="M24 27 V42" stroke="#F8F6F0" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>VIOLETA · Calculadora de costos</h1>
+        <p>¿Cuánto cuesta que el asistente responda con IA?</p>
+      </div>
+    </header>
+    <p class="intro">Presupuesto mensual: <strong>USD 25</strong>. Cada consulta hace una llamada al modelo. <a class="volver" href="index.html">Volver al asistente</a></p>
+
+    <!-- 1. Modelo -->
+    <section class="tarjeta">
+      <h2><span>1.</span> Modelo</h2>
+      <p class="ayuda">Tarifas estándar de la API para texto, sin caché, en USD por millón de tokens.</p>
+      <div class="fila">
+        <div>
+          <label for="modelo">Modelo</label>
+          <select id="modelo"></select>
+        </div>
+        <div class="datos-modelo" id="datos-modelo"></div>
+      </div>
+    </section>
+
+    <!-- 2. Qué viaja en una consulta -->
+    <section class="tarjeta">
+      <h2><span>2.</span> Qué viaja en una consulta</h2>
+      <p class="ayuda">Escoge una versión del contexto. Puedes editar los textos: la estimación (caracteres ÷ 4) se actualiza sola.</p>
+      <div class="botones" role="group" aria-label="Versión del contexto">
+        <button type="button" class="btn-calc" data-version="base" aria-pressed="true">A · Base</button>
+        <button type="button" class="btn-calc" data-version="ajustada" aria-pressed="false">B · Ajustada</button>
+      </div>
+      <div class="campo">
+        <label for="txt-instrucciones">Instrucciones de Violeta (entrada)</label>
+        <textarea id="txt-instrucciones" rows="6"></textarea>
+        <p class="conteo" id="conteo-instrucciones"></p>
+      </div>
+      <div class="campo">
+        <label for="txt-mensaje">Historial relevante y pregunta de la persona (entrada)</label>
+        <textarea id="txt-mensaje" rows="3"></textarea>
+        <p class="conteo" id="conteo-mensaje"></p>
+      </div>
+      <div class="campo">
+        <label for="txt-respuesta">Respuesta de muestra (salida)</label>
+        <textarea id="txt-respuesta" rows="5"></textarea>
+        <p class="conteo" id="conteo-respuesta"></p>
+      </div>
+      <button type="button" class="btn-calc lleno" id="btn-usar">Usar esta estimación en la calculadora ↓</button>
+    </section>
+
+    <!-- 3. Tokens y costo -->
+    <section class="tarjeta">
+      <h2><span>3.</span> Tokens y costo</h2>
+      <p class="ayuda">Escribe los tokens o tráelos de la sección 2. Un campo vacío no cuenta como cero: la calculadora te avisa.</p>
+      <div class="fila">
+        <div>
+          <label for="tokens-entrada">Tokens de entrada</label>
+          <input type="number" id="tokens-entrada" min="0" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label for="tokens-salida">Tokens de salida</label>
+          <input type="number" id="tokens-salida" min="0" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label for="metodo">¿De dónde salen?</label>
+          <select id="metodo">
+            <option value="estimador">Estimador propio (caracteres ÷ 4)</option>
+            <option value="tokenizador">Tokenizador web de OpenAI (aproximado para Claude)</option>
+            <option value="usage">Medido con usage del proveedor</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="error" id="error" hidden></p>
+      <p class="grande" id="costo-llamada">—</p>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Consultas al mes</th><th>Costo</th><th>¿Cabe en USD 25?</th></tr></thead>
+          <tbody id="tabla-volumen"></tbody>
+        </table>
+      </div>
+      <div class="botones" style="margin-top:14px">
+        <button type="button" class="btn-calc" id="btn-control">Prueba de control: 800 / 300</button>
+      </div>
+      <p class="control" id="resultado-control" hidden></p>
+    </section>
+
+    <!-- 4. Comparar versiones -->
+    <section class="tarjeta">
+      <h2><span>4.</span> ¿Qué versión lanzamos?</h2>
+      <p class="ayuda">Las dos versiones del contexto con el modelo elegido, según el estimador propio.</p>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Versión</th><th>Entrada</th><th>Salida</th><th>Por llamada</th><th>10.000 consultas</th><th>¿Cabe?</th></tr></thead>
+          <tbody id="tabla-versiones"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Pruebas -->
+    <section class="tarjeta">
+      <h2><span>5.</span> Tres pruebas con texto ficticio</h2>
+      <p class="ayuda">Pega cada texto en el <a class="volver" href="https://platform.openai.com/tokenizer" target="_blank" rel="noopener">tokenizador de OpenAI</a> y escribe el número en la columna «Tokenizador». La diferencia muestra qué tan bien funciona la regla de 4 caracteres en español. Conteos tomados con la opción GPT-5.x &amp; O1/3 el 15 de diciembre de 2026.</p>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Caso</th><th>Texto</th><th>Caracteres</th><th>Estimación</th><th>Tokenizador</th><th>Diferencia</th></tr></thead>
+          <tbody id="tabla-pruebas"></tbody>
+        </table>
+      </div>
+      <p class="ayuda" style="margin-top:12px"><strong>Criterio del recorte (caso 3):</strong> se quitan la ciudad, la edad y el trabajo. No cambian la respuesta sobre violencia económica y además son datos personales que Violeta no necesita enviar (regla P2).</p>
+    </section>
+
+    <!-- 6. Decisión -->
+    <section class="tarjeta decision">
+      <h2><span>6.</span> Decisión de lanzamiento</h2>
+      <ul>
+        <li><strong>Qué conservamos en el contexto:</strong> las reglas de Violeta en versión corta y solo la última pregunta. La lista de fuentes no viaja al modelo, porque la fuente la pone la app desde el repositorio verificado (reglas E1 y E2).</li>
+        <li><strong>Quién cubre el gasto:</strong> la entidad que publica a Violeta (por ejemplo, una secretaría de la mujer o una ONG aliada). La persona que consulta nunca paga.</li>
+        <li><strong>Qué pasa al llegar al tope:</strong> Violeta no se apaga. Las respuestas fijas (riesgo, decisiones y estereotipos) no llaman al modelo y siguen funcionando, y siempre se muestran la Línea 155 y la Línea 123. Solo las preguntas generales mostrarían «Por ahora no puedo responder esto; estas líneas sí pueden ayudarte».</li>
+      </ul>
+    </section>
+
+    <footer class="fuentes">
+      <p><strong>Fuentes.</strong> Tarifas: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic · Pricing</a>, consulta del 15 de diciembre de 2026. Conteo: <a href="https://platform.openai.com/tokenizer" target="_blank" rel="noopener">tokenizador web de OpenAI</a>; Claude usa otro tokenizador, así que ese conteo es aproximado. Textos de prueba inventados.</p>
+    </footer>
+  </main>
+
+  <script src="js/calculadora.js"></script>
+</body>
+</html>

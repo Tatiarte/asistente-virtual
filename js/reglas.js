@@ -3,7 +3,7 @@
    Cada función corresponde a una regla del documento
    «C. Reglas de uso responsable» (P = privacidad, S = sesgos,
    E = explicabilidad, C = consentimiento, A = alto impacto).
-   Funciona en el navegador (window.Violeta) y en Node (pruebas.js).
+   Funciona en el navegador (window.Violeta) y en Node (pruebas/pruebas.js).
    ========================================================== */
 
 (function (global) {
